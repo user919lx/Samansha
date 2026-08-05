@@ -8,7 +8,6 @@ PrefabFiles = {
 }
 AddReplicableComponent("nikki_mana")
 AddReplicableComponent("nikki_spark")
-
 AddModCharacter("samansha", "FEMALE")
 
 
@@ -26,8 +25,9 @@ if not GLOBAL.TheNet:IsDedicated() then
     AddClassPostConstruct("widgets/statusdisplays", AddExtraStatusWidget)
 end
 
-if GLOBAL.TheNikkiFramework then
-    local my_config = GLOBAL.require("defs/config")
-    GLOBAL.TheNikkiFramework.Init(my_config, env)
-    print("[Nikki Example Mod] 成功将配置注入 Nikki Framework！")
+local NikkiFrameworkManager = require("nikki_framework_manager")
+if NikkiFrameworkManager then
+    local my_config = GLOBAL.require("defs/test_config")
+    NikkiFrameworkManager.Init(my_config, env)
+    print("[Nikki Example Mod Samansha] 成功将配置注入 Nikki Framework！")
 end
