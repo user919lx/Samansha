@@ -29,8 +29,6 @@ local master_postinit = function(inst)
     inst.components.sanity:SetMax(300)
     inst.components.health:SetMaxHealth(300)
 
-    inst:AddComponent("nikki_mana")
-    inst:AddComponent("nikki_spark")
 end
 
 return MakePlayerCharacter("samansha", {}, assets, common_postinit,

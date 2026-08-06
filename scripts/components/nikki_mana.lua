@@ -22,7 +22,6 @@ local NikkiMana = Class(function(self, inst)
         self.max = 100
         self.current = self.max
         self.base_regen_rate = 50/480
-        self.regen_enabled = true
         self.regen_mods = SourceModifierList(self.inst, 1, SourceModifierList.additive)
         self.hit_mods = SourceModifierList(self.inst, 0, SourceModifierList.additive)
 
@@ -35,8 +34,8 @@ local NikkiMana = Class(function(self, inst)
     end,
     nil,
     {
-        current = oncurrent,
-        rate_scale = onrate_scale
+        -- current = oncurrent,
+        -- rate_scale = onrate_scale
     }
 )
 
@@ -63,13 +62,7 @@ function NikkiMana:DoDelta(delta)
     if not delta or delta == 0 then
         return self.current
     end
-    local old_current = self.current
     self.current = math.clamp(self.current + delta, 0, self.max)
-
-    if old_current > 0 and self.current <= 0 then
-        self.inst:PushEvent("nikki_mana_empty")
-    end
-
     return self.current
 end
 
@@ -86,11 +79,6 @@ end
 -- ====================================================
 --              持续回复 (Passive Regen)
 -- ====================================================
-function NikkiMana:EnableRegen(enable)
-    self.regen_enabled = enable or false
-    self:UpdateRateScale()
-end
-
 function NikkiMana:SetRegenMod(source, m, key)
     self.regen_mods:SetModifier(source or self.inst, m, key)
     self:UpdateRateScale()
@@ -104,8 +92,7 @@ end
 
 -- 获取当前每秒回复量
 function NikkiMana:GetCurrentRegenRate()
-    local base = self.regen_enabled and self.base_regen_rate or 0
-    return base * self.regen_mods:Get()
+    return self.base_regen_rate * self.regen_mods:Get()
 end
 
 -- ====================================================

@@ -27,21 +27,15 @@ local NikkiSpark = Class(function(self, inst)
     end,
     nil,
     {
-        current = oncurrent,
-        rate_scale = onrate_scale
+        -- current = oncurrent,
+        -- rate_scale = onrate_scale
     })
 
 function NikkiSpark:DoDelta(delta)
     if not delta or delta == 0 then
         return self.current
     end
-    local old_current = self.current
     self.current = math.clamp(self.current + delta, 0, self.max)
-
-    if old_current > 0 and self.current <= 0 then
-        self.inst:PushEvent("nikki_spark_empty")
-    end
-
     return self.current
 end
 

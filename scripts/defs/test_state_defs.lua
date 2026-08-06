@@ -62,6 +62,7 @@ return {
             "test_skill_only_client",
             "test_skill_with_client",
             "test_skill_only_server",
+            "test_skill_cost",
         },
         tags = { "state_skill" },
         triggers = {
@@ -70,6 +71,7 @@ return {
                 ["KEY_R"] = "test_skill_only_client", -- 
                 ["KEY_T"] = "test_skill_with_client", -- 
                 ["KEY_G"] = "test_skill_only_server", -- 
+                ["KEY_V"] = "test_skill_cost", -- 
             },
             events = {
                 ["onhitother"] = "state_test_action_override2"
