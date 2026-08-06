@@ -16,6 +16,14 @@ local function onrate_scale(self, rate_scale)
     end
 end
 
+local function onmax(self, max)
+    if self.inst.replica and self.inst.replica.nikki_mana then
+        self.inst.replica.nikki_mana:SetMax(max)
+    else
+        print("[Component NikkiMana Replica] Warning: replica NikkiMana is nil, cannot update max.")
+    end
+end
+
 
 local NikkiMana = Class(function(self, inst)
         self.inst = inst
@@ -34,8 +42,9 @@ local NikkiMana = Class(function(self, inst)
     end,
     nil,
     {
-        -- current = oncurrent,
-        -- rate_scale = onrate_scale
+        current = oncurrent,
+        rate_scale = onrate_scale,
+        max = onmax
     }
 )
 
@@ -68,6 +77,10 @@ end
 
 function NikkiMana:GetCurrent()
     return self.current
+end
+
+function NikkiMana:GetMax()
+    return self.max
 end
 
 function NikkiMana:SetPercent(per)

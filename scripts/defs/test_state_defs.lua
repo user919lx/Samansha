@@ -20,6 +20,7 @@ return {
     ["default"] = {
         -- 测试默认build不填 自动根据prefab名设置build
         -- 不写任何 triggers 和 skills，依赖基础形态的继承
+        badges = {"mana", "spark"},
     },
     ["state_effect"] = {
         -- 测试build为函数

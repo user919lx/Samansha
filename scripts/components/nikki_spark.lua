@@ -14,11 +14,18 @@ local function onrate_scale(self, rate_scale)
         print("[Component NikkiSpark Replica] Warning: replica NikkiSpark is nil, cannot update rate_scale.")
     end
 end
+local function onmax(self, max)
+    if self.inst.replica and self.inst.replica.nikki_spark then
+        self.inst.replica.nikki_spark:SetMax(max)
+    else
+        print("[Component NikkiSpark Replica] Warning: replica NikkiSpark is nil, cannot update max.")
+    end
+end
 local SourceModifierList = require("util/sourcemodifierlist")
 local BASE_REGEN = 50 / 480
 local NikkiSpark = Class(function(self, inst)
         self.inst = inst
-        self.max = 300
+        self.max = 100
         self.current = self.max
         -- 回复速率修改器列表(加法)
         self.regen_mods = SourceModifierList(self.inst, 0, SourceModifierList.additive)
@@ -27,8 +34,9 @@ local NikkiSpark = Class(function(self, inst)
     end,
     nil,
     {
-        -- current = oncurrent,
-        -- rate_scale = onrate_scale
+        current = oncurrent,
+        rate_scale = onrate_scale,
+        max = onmax
     })
 
 function NikkiSpark:DoDelta(delta)
