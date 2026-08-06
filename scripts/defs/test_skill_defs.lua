@@ -180,10 +180,10 @@ return {
 
     -- 测试用例: 资源消耗
     ["test_skill_cost"] = {
-        cost = { resource = "hunger", amount = 10 }, -- 释放时扣 10 饥饿
+        cost = { res = "hunger", amount = 10 }, -- 释放时扣 10 饥饿
         fn = function(inst, params, def)
             local cost = def.cost
-            print(string.format("[Test] 资源消耗技能触发！消耗: %s %d", cost.resource, cost.amount))
+            print(string.format("[Test] 资源消耗技能触发！消耗: %s %d", cost.res, cost.amount))
             if inst:HasTag("no_cost") then
                 if inst.components.talker then inst.components.talker:Say("临时测试 不扣除资源") end
                 print("临时测试 不扣除资源")
@@ -195,7 +195,7 @@ return {
 
     -- 测试用例: Toggle 互斥与智能免单机制
     ["skill_toggle_test"] = {
-        cost = { resource = "mana", amount = 50 }, -- 开启扣 50，关闭应免费
+        cost = { res = "mana", amount = 50 }, -- 开启扣 50，关闭应免费
         toggle = { "eff_test_add" },
     },
 
