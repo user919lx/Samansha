@@ -198,24 +198,15 @@ return {
             return true
         end
     },
-
-    
-
-    -- 测试用例 4: 检索范围扩张与条件准入
+    -- 测试用例: 检索条件准入和射程范围
     ["test_skill_range"] = {
+        name = "范围条件技能测试",
         range = 15,                          -- 挂载后，角色的 max_range 应扩张到 15
-        required_tags = { "can_cast_this" }, -- 必须有该 tag 才能释放
-        fn = function(inst)
-            print("[Test] 大范围条件技能释放成功！")
+        required_tags = { "can_cast_range" }, -- 必须有该 tag 才能释放
+        fn = function(inst, params, def)
+            local name = def.name or "Unnamed Skill"
+            print(string.format("[Test] %s 释放成功！", name))
             return true
         end
     },
-
-    -- 测试用例 5: 动作劫持测试 (配合形态的 compiled_triggers 使用)
-    ["skill_action_hook"] = {
-        fn = function(inst, params)
-            print("[Test] 原生动作被成功劫持！目标: ", params.target)
-            return true
-        end
-    }
 }

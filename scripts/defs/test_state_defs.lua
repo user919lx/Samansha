@@ -66,9 +66,9 @@ return {
             "test_skill_with_client",
             "test_skill_only_server",
             "test_skill_cost",
-            
+            "test_skill_range"
         },
-        tags = { "state_skill" },
+        tags = { "state_skill", "can_cast_range"},
         triggers = {
             keys = {
                 ["KEY_X"] = "state_test_key_override",         -- 由默认的V改成X触发
@@ -76,8 +76,7 @@ return {
                 ["KEY_T"] = "test_skill_with_client",          --
                 ["KEY_G"] = "test_skill_only_server",          --
                 ["KEY_V"] = "test_skill_cost",                 --
-                                 --
-
+                ["KEY_B"] = "test_skill_range", -- B 触发 范围条件技能测试
             },
             events = {
                 ["onhitother"] = "state_test_action_override2"
