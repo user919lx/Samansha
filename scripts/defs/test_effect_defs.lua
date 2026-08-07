@@ -45,7 +45,7 @@ return {
             atk = 1,
             spd = 1
         }, -- 增加 50% 攻击力
-        cost = { res = "health", rate = 1 },
+        drain = { res = "health", rate = 1 },
         on_apply = test_on_apply,
         on_remove = test_on_remove,
         fn = test_on_update
@@ -66,6 +66,18 @@ return {
         stack = { mode = "add", max = 3 },
         duration = 5,
         mods = { atk = 1 },
+        on_apply = test_on_apply,
+        on_remove = test_on_remove,
+        fn = test_on_update
+    },
+    -- 切换模式测试
+    ["eff_test_toggle"] = {
+        name = "切换模式测试",
+        stack = { mode = "toggle" },
+        mods = { atk = 1 },
+        cost = { res = "sanity", amount = 10 },
+        drain = { res = "sanity", rate = 1 },
+        duration = 5,
         on_apply = test_on_apply,
         on_remove = test_on_remove,
         fn = test_on_update

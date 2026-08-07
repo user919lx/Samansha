@@ -20,7 +20,7 @@ return {
     ["default"] = {
         -- 测试默认build不填 自动根据prefab名设置build
         -- 不写任何 triggers 和 skills，依赖基础形态的继承
-        badges = {"mana", "spark"},
+        badges = { "mana", "spark" },
     },
     ["state_effect"] = {
         -- 测试build为函数
@@ -32,27 +32,29 @@ return {
         tags = { "state_effect" },
         effects = { "eff_test_default" },
         skills = {
-            "skill_test_effect_basic",
-            "skill_test_effect_refresh",
-            "skill_test_effect_add",
+            "effect_test_basic",
+            "effect_test_refresh",
+            "effect_test_add",
+            "effect_test_toggle",
         },
         triggers = {
             keys = {
-                ["KEY_R"] = "skill_test_effect_basic",   -- R 触发 基础 Effect 测试
-                ["KEY_T"] = "skill_test_effect_refresh", -- T 触发 刷新模式 Effect 测试
-                ["KEY_G"] = "skill_test_effect_add",     -- G 触发 叠加模式 Effect 测试
+                ["KEY_R"] = "effect_test_basic",   -- R 触发 基础 Effect 测试
+                ["KEY_T"] = "effect_test_refresh", -- T 触发 刷新模式 Effect 测试
+                ["KEY_G"] = "effect_test_add",     -- G 触发 叠加模式 Effect 测试
+                ["KEY_H"] = "effect_test_toggle",
                 ["KEY_V"] = false                        --   屏蔽  KEY_V 按键技能
             },
             events = {
                 ["onhitother"] = {
-                    ["state_test_event_override"] = true,     -- 追加/保留
-                    ["state_test_event_override2"] = false     -- 精准剔除
+                    ["state_test_event_override"] = true,  -- 追加/保留
+                    ["state_test_event_override2"] = false -- 精准剔除
                 },
             },
             actions = {
                 ["CHOP"] = {
-                    ["state_test_action_override"] = true,     -- 追加/保留
-                    ["state_test_action_override2"] = false     -- 精准剔除
+                    ["state_test_action_override"] = true,  -- 追加/保留
+                    ["state_test_action_override2"] = false -- 精准剔除
                 }
             }
         }
@@ -64,15 +66,18 @@ return {
             "test_skill_with_client",
             "test_skill_only_server",
             "test_skill_cost",
+            
         },
         tags = { "state_skill" },
         triggers = {
             keys = {
-                ["KEY_X"] = "state_test_key_override", -- 由默认的V改成X触发
-                ["KEY_R"] = "test_skill_only_client", -- 
-                ["KEY_T"] = "test_skill_with_client", -- 
-                ["KEY_G"] = "test_skill_only_server", -- 
-                ["KEY_V"] = "test_skill_cost", -- 
+                ["KEY_X"] = "state_test_key_override",         -- 由默认的V改成X触发
+                ["KEY_R"] = "test_skill_only_client",          --
+                ["KEY_T"] = "test_skill_with_client",          --
+                ["KEY_G"] = "test_skill_only_server",          --
+                ["KEY_V"] = "test_skill_cost",                 --
+                                 --
+
             },
             events = {
                 ["onhitother"] = "state_test_action_override2"

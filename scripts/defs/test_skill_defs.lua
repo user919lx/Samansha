@@ -112,31 +112,37 @@ return {
     --  ================
     --   Effect测试
     --  ================
-    ["skill_test_effect_basic"] = {
+    ["effect_test_basic"] = {
         fn = function(inst, params, def)
             inst.components.nikki_effect:Apply("eff_test_basic", inst)
             return true
         end,
     },
-    ["skill_test_effect_refresh"] = {
+    ["effect_test_refresh"] = {
         fn = function(inst, params, def)
             inst.components.nikki_effect:Apply("eff_test_refresh", inst)
             return true
         end,
     },
     -- 测试用例: add 叠加模式
-    ["skill_test_effect_add"] = {
+    ["effect_test_add"] = {
         fn = function(inst, params, def)
             inst.components.nikki_effect:Apply("eff_test_add", inst)
             return true
         end,
+    },
+    -- 测试用例: Toggle 互斥与智能免单机制
+    ["effect_test_toggle"] = {
+        fn = function(inst, params, def)
+            inst.components.nikki_effect:Apply("eff_test_toggle", inst)
+        end
     },
 
     --  ================
     --  Skill 测试
     --  ================
 
-    -- 测试用例组: 功能执行测试 
+    -- 测试用例组: 功能执行测试
     ["test_skill_only_client"] = {
         name = "纯Client技能",
         required_tags = { "state_skill" },
@@ -193,14 +199,10 @@ return {
         end
     },
 
-    -- 测试用例: Toggle 互斥与智能免单机制
-    ["skill_toggle_test"] = {
-        cost = { res = "mana", amount = 50 }, -- 开启扣 50，关闭应免费
-        toggle = { "eff_test_add" },
-    },
+    
 
     -- 测试用例 4: 检索范围扩张与条件准入
-    ["skill_range_test"] = {
+    ["test_skill_range"] = {
         range = 15,                          -- 挂载后，角色的 max_range 应扩张到 15
         required_tags = { "can_cast_this" }, -- 必须有该 tag 才能释放
         fn = function(inst)
