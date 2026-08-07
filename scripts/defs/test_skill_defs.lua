@@ -4,20 +4,16 @@ local NEW_STATE_MAP = {
     ["state_effect"] = "state_skill",
     ["state_skill"] = "default",
 }
-return {
+local skills = {
     ["open_wheel"] = {
         name = "打开技能轮盘",
         client_only = true,
-        on_client_cast = function(inst)
+        client_fn = function(inst)
             if inst.components.talker then inst.components.talker:Say("打开技能轮盘！") end
             print("[Test] 打开技能轮盘！")
-            -- if inst.replica.nikki_skillwheel then
-            --     inst.replica.nikki_skillwheel:OpenWheel()
-            -- end
-        end,
-        fn = function(inst)
-            print("[Test] 服务端不应执行该技能逻辑！")
-            return true
+            if inst.replica.nikki_skillwheel then
+                inst.replica.nikki_skillwheel:OpenWheel()
+            end
         end,
     },
     --  ================
@@ -201,8 +197,8 @@ return {
     -- 测试用例: 检索条件准入和射程范围
     ["test_skill_range"] = {
         name = "范围条件技能测试",
-        cd = 5,
-        range = 15,                           -- 挂载后，角色的 max_range 应扩张到 15
+        cd = 5,                               -- 冷却时间 5 秒
+        range = 15,
         required_tags = { "can_cast_range" }, -- 必须有该 tag 才能释放
         fn = function(inst, params, def)
             local name = def.name or "Unnamed Skill"
@@ -210,4 +206,107 @@ return {
             return true
         end
     },
+
+
+    --  ================
+    --  SkillWheel 测试
+    --  ================
+    -- 技能轮配置复杂的，可以选择在单独的文件中定义 wheel 配置，然后在这里引用
+    ["shadow_prison"] = {
+        name = "技能轮-暗影囚牢",
+        cd = 10,
+        cost = { res = "sanity", amount = 25 },
+        fn = function(inst, params, def)
+            local pos = params and params.pos
+            if not pos then return false end
+            print(string.format("[NikkiSkill] 囚牢施放位置 %s", tostring(pos)))
+            local spell = SpawnPrefab("shadow_pillar_spell")
+            spell.caster = inst
+            spell.item = inst.spell_caster
+            local platform = TheWorld.Map:GetPlatformAtPoint(pos.x, pos.z)
+            if platform ~= nil then
+                spell.entity:SetParent(platform.entity)
+                spell.Transform:SetPosition(platform.entity:WorldToLocalSpace(pos:Get()))
+            else
+                spell.Transform:SetPosition(pos:Get())
+            end
+            return true
+        end,
+    },
+    ["lunar_fire"] = {
+        name = "技能轮-月焰",
+        cd = 15,
+        cost = { res = "sanity", amount = 25 },
+        required_tags = { "state_effect" },
+        fn = function(inst, params, def)
+            if inst.components.rider and inst.components.rider:IsRiding() then
+                return false, "CANT_SPELL_MOUNTED"
+            end
+
+            if inst.components.channelcaster and not inst.components.channelcaster:IsChanneling() then
+                local fx = SpawnPrefab("flamethrower_fx")
+                fx.entity:SetParent(inst.entity)
+                fx:SetFlamethrowerAttacker(inst)
+
+                local function EndLunarFire(fx, doer)
+                    if doer.components.channelcaster then
+                        doer.components.channelcaster:StopChanneling()
+                    end
+                end
+
+                local endtask = fx:DoTaskInTime(TUNING.WILLOW_LUNAR_FIRE_TIME or 3, EndLunarFire, inst)
+                fx:ListenForEvent("stopchannelcast", function()
+                    if fx then
+                        endtask:Cancel()
+                        fx:KillFX()
+                        fx = nil
+                    end
+                end, inst)
+
+                if inst.components.channelcaster:StartChanneling() then
+                    return true
+                end
+                fx:Remove()
+            end
+            return false
+        end,
+    },
+
+    -- 示例 2：简单技能，也可以选择直接在当前文件混写 wheel
+    ["simple_skill_sample"] = {
+        name = "技能轮-瞬发技能示例",
+        cd = 5,
+        wheel = {
+            instant = true,
+            ui = {
+                atlas = "images/inventoryimages.xml",
+                normal = "log.tex",
+            }
+        },
+        client_fn = function(inst, params, def)
+            local name = def.name or "Unnamed Skill"
+            print(string.format("[Test] Client端： %s 释放成功！", name))
+            return true
+        end,
+        fn = function(inst, params, def)
+            local name = def.name or "Unnamed Skill"
+            print(string.format("[Test] Server端： %s 释放成功！", name))
+            return true
+        end
+    }
 }
+
+-- 加载技能轮配置
+local ok, skillwheels = pcall(require, "defs/test_skill_wheel_defs")
+if ok and type(skillwheels) == "table" then
+    for id, wheel_data in pairs(skillwheels) do
+        if skills[id] then
+            -- 本文件的wheel定义优先
+            skills[id].wheel = skills[id].wheel or wheel_data
+        end
+    end
+end
+
+
+
+return skills

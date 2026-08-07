@@ -9,10 +9,17 @@ return {
             "state_test_event_override2",
             "state_test_action_override",
             "state_test_action_override2",
+
+            -- 技能轮盘测试
+            "open_wheel",
+            "shadow_prison",
+            "lunar_fire",
+            "simple_skill_sample"
         },
         triggers = {
             keys = {
                 ["KEY_Z"] = "state_switch", -- Z 切换形态
+                ["KEY_X"] = "open_wheel", -- Z 切换形态
             }
         }
     },
