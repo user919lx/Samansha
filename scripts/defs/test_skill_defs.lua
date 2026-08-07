@@ -201,7 +201,8 @@ return {
     -- 测试用例: 检索条件准入和射程范围
     ["test_skill_range"] = {
         name = "范围条件技能测试",
-        range = 15,                          -- 挂载后，角色的 max_range 应扩张到 15
+        cd = 5,
+        range = 15,                           -- 挂载后，角色的 max_range 应扩张到 15
         required_tags = { "can_cast_range" }, -- 必须有该 tag 才能释放
         fn = function(inst, params, def)
             local name = def.name or "Unnamed Skill"
