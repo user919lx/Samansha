@@ -63,9 +63,11 @@ return {
     ["shadow_prison"] = {
         ui = {
             anim_tag = "book",
-            atlas = "images/spell_icons.xml",
-            normal = "shadow_pillars.tex",
             allow_water = true,
+            image = {
+                atlas = "images/spell_icons.xml",
+                normal = "shadow_pillars.tex",
+            },
         },
         reticule = {
             reticuleprefab = "reticuleaoe",
@@ -77,17 +79,22 @@ return {
     ["lunar_fire"] = {
         ui = {
             anim_tag = "willow_ember",
-            bank = "spell_icons_willow",
-            build = "spell_icons_willow",
-            anims = {
-                idle = { anim = "lunar_fire" },
-                focus = { anim = "lunar_fire_focus", loop = true },
-                down = { anim = "lunar_fire_pressed" },
-                cooldown = { anim = "lunar_fire_cooldown" },
-            },
             widget_scale = ICON_SCALE,
             deploy_radius = 0,
             allow_water = true,
+            bank = "spell_icons_willow",
+            build = "spell_icons_willow",
+            anim = {
+                bank = "spell_icons_willow",
+                build = "spell_icons_willow",
+                anims = {
+                    idle = { anim = "lunar_fire" },
+                    focus = { anim = "lunar_fire_focus", loop = true },
+                    down = { anim = "lunar_fire_pressed" },
+                    cooldown = { anim = "lunar_fire_cooldown" },
+                },
+                cooldowncolor = { 1, 0.5, 0.5, 0.5 },
+            },
         },
         reticule = {
             reticuleprefab = "reticuleline",

@@ -277,11 +277,13 @@ local skills = {
         name = "技能轮-瞬发技能示例",
         cd = 5,
         wheel = {
-            instant = true,
+            instant = true, -- 顶层瞬发标志
             ui = {
-                atlas = "images/inventoryimages.xml",
-                normal = "log.tex",
-            }
+                image = {
+                    atlas = "images/inventoryimages.xml",
+                    normal = "log.tex",
+                },
+            },
         },
         client_fn = function(inst, params, def)
             local name = def.name or "Unnamed Skill"
