@@ -37,7 +37,37 @@ return {
                     anim = "anim"
                 }
             }
-
+        },
+        custom_modifiers = {
+            -- 示例：防御减伤 (加法型叠加，0.1 = 10% 减伤)
+            ["defense"] = {
+                apply = function(inst, val, effect_id, layers)
+                    local total_absorb = val * (layers or 1)
+                    if inst.components.health and inst.components.health.externalabsorbmodifiers then
+                        -- 注意：原生这个接口在战斗判定里是吸收伤害比例
+                        inst.components.health.externalabsorbmodifiers:SetModifier(inst, total_absorb, effect_id)
+                    end
+                end,
+                remove = function(inst, effect_id)
+                    if inst.components.health and inst.components.health.externalabsorbmodifiers then
+                        inst.components.health.externalabsorbmodifiers:RemoveModifier(inst, effect_id)
+                    end
+                end
+            },
+            -- 烧伤倍率
+            ["fire_scale"] = {
+                apply = function(inst, val, effect_id, layers)
+                    local total_scale = val * (layers or 1)
+                    if inst.components.health ~= nil then
+                        inst.components.health.fire_damage_scale = total_scale
+                    end
+                end,
+                remove = function(inst, effect_id)
+                    if inst.components.health ~= nil then
+                        inst.components.health.fire_damage_scale = 1
+                    end
+                end
+            }
         }
     },
 }

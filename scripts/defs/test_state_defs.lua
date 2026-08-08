@@ -37,7 +37,10 @@ local states = {
             end
         },
         tags = { "state_effect" },
-        effects = { "eff_test_default" },
+        effects = { 
+            "eff_test_default",
+            "eff_test_custom_mod"
+        },
         skills = {
             "effect_test_basic",
             "effect_test_refresh",

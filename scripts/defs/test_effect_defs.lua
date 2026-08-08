@@ -100,5 +100,15 @@ return {
                 context.data.last_print = current_time
             end
         end
-    }
+    },
+    ["eff_test_custom_mod"] = {
+        name = "自定义Modifier测试",
+        stack = { mode = "ignore" },
+        mods = {
+            defense = 0.5,
+            fire_scale = 10,
+        },
+    },
+
+
 }

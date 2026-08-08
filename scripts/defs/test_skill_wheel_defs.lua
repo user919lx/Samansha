@@ -64,8 +64,8 @@ return {
     ["shadow_prison"] = {
         ui = {
             image = {
-                atlas = "images/inventoryimages.xml",
-                normal = "log.tex",
+                atlas = "images/spell_icons.xml",
+                normal = "shadow_pillars.tex",
             },
         },
         aoe = {
