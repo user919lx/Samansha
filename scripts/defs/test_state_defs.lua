@@ -1,5 +1,5 @@
 -- scripts/profiles/test/nikki_test_state.lua
-return {
+local states = {
     -- 基础形态：作为继承模板
     ["basic"] = {
         skills = {
@@ -14,7 +14,7 @@ return {
             "open_wheel",
             "shadow_prison",
             "lunar_fire",
-            "simple_skill_sample"
+            "skillwheel_instant",
         },
         triggers = {
             keys = {
@@ -94,3 +94,27 @@ return {
         }
     }
 }
+
+local SG_STATE_MAP = {
+    ["book"] = { "book" },
+    ["castspellmind"] = { "willow_ember" },
+    ["remotecast_pre"] = { "remotecontrol" },
+    ["commune_with_abigail"] = { "abigail_flower" },
+    ["slingshot_special"] = { "slingshot" },
+    ["combat_lunge_start"] = { "aoeweapon_lunge" },
+    ["combat_leap_start"] = { "aoeweapon_leap" },
+    ["combat_superjump_start"] = { "aoeweapon_leap", "superjump" },
+    ["parry_pre"] = { "parryweapon" },
+    ["blowdart_special"] = { "blowdart" },
+    ["throw_line"] = { "throw_line" },
+    ["castspell"] = {}, 
+}
+
+for state, state_tags in pairs(SG_STATE_MAP) do
+    local skill_key = "skillwheel_state_" .. state
+    table.insert(states["basic"].skills, skill_key)
+end
+
+
+
+return states

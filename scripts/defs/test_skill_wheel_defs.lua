@@ -59,31 +59,29 @@ end
 --------------------------------------------------------------------------
 -- 轮盘 UI 与瞄准圈映射字典
 --------------------------------------------------------------------------
+
 return {
     ["shadow_prison"] = {
         ui = {
-            anim_tag = "book",
-            allow_water = true,
             image = {
-                atlas = "images/spell_icons.xml",
-                normal = "shadow_pillars.tex",
+                atlas = "images/inventoryimages.xml",
+                normal = "log.tex",
             },
         },
-        reticule = {
-            reticuleprefab = "reticuleaoe",
-            pingprefab = "reticuleaoeping",
-            targetfn = ReticuleTargetAllowWaterFn,
-        },
-    },
-
-    ["lunar_fire"] = {
-        ui = {
-            anim_tag = "willow_ember",
-            widget_scale = ICON_SCALE,
-            deploy_radius = 0,
+        aoe = {
             allow_water = true,
-            bank = "spell_icons_willow",
-            build = "spell_icons_willow",
+            reticule = {
+                reticuleprefab = "reticuleaoe",
+                pingprefab = "reticuleaoeping",
+                targetfn = ReticuleTargetAllowWaterFn,
+            }
+        },
+
+    },
+    ["lunar_fire"] = {
+        -- [顶层] 动作与游戏逻辑
+        ui = {
+            widget_scale = ICON_SCALE,
             anim = {
                 bank = "spell_icons_willow",
                 build = "spell_icons_willow",
@@ -96,12 +94,18 @@ return {
                 cooldowncolor = { 1, 0.5, 0.5, 0.5 },
             },
         },
-        reticule = {
-            reticuleprefab = "reticuleline",
-            pingprefab = "reticulelineping",
-            mousetargetfn = LineReticuleMouseTargetFn,
-            targetfn = LineReticuleTargetFn,
-            updatepositionfn = LineReticuleUpdatePositionFn,
+        aoe = {
+            state = "castspellmind",
+            allow_water = true,
+            deploy_radius = 0,
+            reticule = {
+                reticuleprefab = "reticuleline",
+                pingprefab = "reticulelineping",
+                mousetargetfn = LineReticuleMouseTargetFn,
+                targetfn = LineReticuleTargetFn,
+                updatepositionfn = LineReticuleUpdatePositionFn,
+            },
         },
+
     },
 }

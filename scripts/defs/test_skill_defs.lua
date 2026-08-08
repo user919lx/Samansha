@@ -271,9 +271,7 @@ local skills = {
             return false
         end,
     },
-
-    -- 示例 2：简单技能，也可以选择直接在当前文件混写 wheel
-    ["simple_skill_sample"] = {
+    ["skillwheel_instant"] = {
         name = "技能轮-瞬发技能示例",
         cd = 5,
         wheel = {
@@ -295,8 +293,68 @@ local skills = {
             print(string.format("[Test] Server端： %s 释放成功！", name))
             return true
         end
-    }
+    },
 }
+-- 添加技能轮的触发技能 展示不同 state_tag 的动作动画
+local SG_STATE_MAP = {
+    ["book"] = { "book" },
+    ["castspellmind"] = { "willow_ember" },
+    ["remotecast_pre"] = { "remotecontrol" },
+    ["commune_with_abigail"] = { "abigail_flower" },
+    ["slingshot_special"] = { "slingshot" },
+    ["combat_lunge_start"] = { "aoeweapon_lunge" },
+    ["combat_leap_start"] = { "aoeweapon_leap" },
+    ["combat_superjump_start"] = { "aoeweapon_leap", "superjump" },
+    ["parry_pre"] = { "parryweapon" },
+    ["blowdart_special"] = { "blowdart" },
+    ["throw_line"] = { "throw_line" },
+    ["castspell"] = {}, 
+}
+local function ReticuleTargetAllowWaterFn()
+    local player = ThePlayer
+    if player == nil then
+        return Vector3(0, 0, 0)
+    end
+    local ground = TheWorld.Map
+    local pos = Vector3()
+    for radius = 7, 0, -.25 do
+        pos.x, pos.y, pos.z = player.entity:LocalToWorldSpace(radius, 0, 0)
+        if ground:IsPassableAtPoint(pos.x, 0, pos.z, true) and not ground:IsGroundTargetBlocked(pos) then
+            return pos
+        end
+    end
+    return pos
+end
+for state, state_tags in pairs(SG_STATE_MAP) do
+        local skill_key = "skillwheel_state_" .. state
+    skills[skill_key] = {
+        name = string.format("技能轮-State示例(%s)", state),
+        helptext = "帮助文本：技能轮-State示例",
+        wheel = {
+            ui = {
+                image = {
+                    atlas = "images/inventoryimages.xml",
+                    normal = "log.tex",
+                },
+            },
+            aoe = {
+                state = state,
+                allow_water = true,
+                reticule = {
+                    reticuleprefab = "reticuleaoe",
+                    pingprefab = "reticuleaoeping",
+                    targetfn = ReticuleTargetAllowWaterFn,
+                }
+            },
+        },
+        fn = function(inst, params, def)
+            local name = def.name or "Unnamed Skill"
+            local state = def.wheel and def.wheel.aoe and def.wheel.aoe.state
+            print(string.format("[Test] Server端： %s 释放成功！ SG State: %s", name, state))
+            return true
+        end,
+    }
+end
 
 -- 加载技能轮配置
 local ok, skillwheels = pcall(require, "defs/test_skill_wheel_defs")
