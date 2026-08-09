@@ -2,10 +2,12 @@ return {
     ["samansha"] = {
         effect = "defs/test_effect_defs",
         skill = "defs/test_skill_defs",
-        state = "defs/test_state_defs",
+        state = {
+            file = "defs/test_state_defs",
+            basic = "basic", -- 基础形态，相关的Skill Effect Triggers等都会被所有state继承
+            default = "default", -- 出生时的初始形态
+        },
         prefabs = { "samansha", "wilson" },
-        default_state = "default", -- 指定出生时的初始形态
-        basic_state = "basic",     -- 指定所有形态的基础形态
         custom_resources = {
             -- 【极简写法】：全套按规范，只需提供组件名和 UI 贴图
             ["mana"] = {
