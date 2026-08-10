@@ -133,6 +133,24 @@ local skills = {
             inst.components.nikki_effect:Apply("eff_test_toggle", inst)
         end
     },
+    ["effect_test_drain"] = {
+        fn = function(inst, params, def)
+            inst.components.nikki_effect:Apply("eff_test_drain_hunger", inst)
+            inst.components.nikki_effect:Apply("eff_test_drain_sanity", inst)
+            inst.components.nikki_effect:Apply("eff_test_drain_health", inst)
+            inst.components.nikki_effect:Apply("eff_test_drain_mana", inst)
+            inst.components.nikki_effect:Apply("eff_test_drain_spark", inst)
+        end
+    },
+    ["effect_test_regen"] = {
+        fn = function(inst, params, def)
+            inst.components.nikki_effect:Apply("eff_test_regen_hunger", inst)
+            inst.components.nikki_effect:Apply("eff_test_regen_sanity", inst)
+            inst.components.nikki_effect:Apply("eff_test_regen_health", inst)
+            inst.components.nikki_effect:Apply("eff_test_regen_mana", inst)
+            inst.components.nikki_effect:Apply("eff_test_regen_spark", inst)
+        end
+    },
 
     --  ================
     --  Skill 测试

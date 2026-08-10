@@ -19,7 +19,7 @@ local states = {
         triggers = {
             keys = {
                 ["KEY_Z"] = "state_switch", -- Z 切换形态
-                ["KEY_X"] = "open_wheel", -- Z 切换形态
+                ["KEY_X"] = "open_wheel",   -- Z 切换形态
             }
         }
     },
@@ -27,7 +27,6 @@ local states = {
     ["default"] = {
         -- 测试默认build不填 自动根据prefab名设置build
         -- 不写任何 triggers 和 skills，依赖基础形态的继承
-        badges = { "mana", "spark" },
     },
     ["state_effect"] = {
         -- 测试build为函数
@@ -36,8 +35,9 @@ local states = {
                 return "willow"
             end
         },
+        badges = { "mana", "spark" },
         tags = { "state_effect" },
-        effects = { 
+        effects = {
             "eff_test_default",
             "eff_test_custom_mod"
         },
@@ -46,6 +46,8 @@ local states = {
             "effect_test_refresh",
             "effect_test_add",
             "effect_test_toggle",
+            "effect_test_drain",
+            "effect_test_regen",
         },
         triggers = {
             keys = {
@@ -53,7 +55,9 @@ local states = {
                 ["KEY_T"] = "effect_test_refresh", -- T 触发 刷新模式 Effect 测试
                 ["KEY_G"] = "effect_test_add",     -- G 触发 叠加模式 Effect 测试
                 ["KEY_H"] = "effect_test_toggle",
-                ["KEY_V"] = false                        --   屏蔽  KEY_V 按键技能
+                ["KEY_V"] = false,                 --   屏蔽  KEY_V 按键技能
+                ["KEY_B"] = "effect_test_drain",   -- B 触发 消耗资源测试
+                ["KEY_N"] = "effect_test_regen",   -- N 触发 回复资源测试
             },
             events = {
                 ["onhitother"] = {
@@ -78,15 +82,15 @@ local states = {
             "test_skill_cost",
             "test_skill_range"
         },
-        tags = { "state_skill", "can_cast_range"},
+        tags = { "state_skill", "can_cast_range" },
         triggers = {
             keys = {
-                ["KEY_X"] = "state_test_key_override",         -- 由默认的V改成X触发
-                ["KEY_R"] = "test_skill_only_client",          --
-                ["KEY_T"] = "test_skill_with_client",          --
-                ["KEY_G"] = "test_skill_only_server",          --
-                ["KEY_V"] = "test_skill_cost",                 --
-                ["KEY_B"] = "test_skill_range", -- B 触发 范围条件技能测试
+                ["KEY_X"] = "state_test_key_override", -- 由默认的V改成X触发
+                ["KEY_R"] = "test_skill_only_client",  --
+                ["KEY_T"] = "test_skill_with_client",  --
+                ["KEY_G"] = "test_skill_only_server",  --
+                ["KEY_V"] = "test_skill_cost",         --
+                ["KEY_B"] = "test_skill_range",        -- B 触发 范围条件技能测试
             },
             events = {
                 ["onhitother"] = "state_test_action_override2"
@@ -110,7 +114,7 @@ local SG_STATE_MAP = {
     ["parry_pre"] = { "parryweapon" },
     ["blowdart_special"] = { "blowdart" },
     ["throw_line"] = { "throw_line" },
-    ["castspell"] = {}, 
+    ["castspell"] = {},
 }
 
 for state, state_tags in pairs(SG_STATE_MAP) do

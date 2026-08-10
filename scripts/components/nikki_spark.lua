@@ -74,14 +74,14 @@ end
 
 -- 设置回复速率 (彻底对齐 Mana)
 function NikkiSpark:SetRegenMod(source, m, key)
-    print(string.format("[Component NikkiSpark] SetRegenMod m:%.4f key:%s", m, key))
+    print(string.format("[Component NikkiSpark] SetRegenMod m:%.4f key:%s", tostring(m), tostring(key)))
     self.regen_mods:SetModifier(source or self.inst, m, key)
     self:UpdateRateScale()
 end
 
 -- 移除回复速率 (彻底对齐 Mana)
 function NikkiSpark:RemoveRegenMod(source, key)
-    print(string.format("[Component NikkiSpark] RemoveRegenMod key:%s", key))
+    print(string.format("[Component NikkiSpark] RemoveRegenMod key:%s", tostring(key)))
     self.regen_mods:RemoveModifier(source or self.inst, key)
     self:UpdateRateScale()
 end

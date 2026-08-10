@@ -82,6 +82,89 @@ return {
         on_remove = test_on_remove,
         fn = test_on_update
     },
+    -- 测试Drain效果
+    eff_test_drain_hunger = {
+        name = "消耗饥饿测试",
+        stack = { mode = "toggle" },
+        drain = { res = "hunger", rate = 100 },
+        on_apply = test_on_apply,
+        on_remove = test_on_remove,
+        fn = test_on_update
+    },
+    eff_test_drain_sanity = {
+        name = "消耗理智测试",
+        stack = { mode = "toggle" },
+        drain = { res = "sanity", rate = 100 },
+        on_apply = test_on_apply,
+        on_remove = test_on_remove,
+        fn = test_on_update
+    },
+    eff_test_drain_health = {
+        name = "消耗生命测试",
+        stack = { mode = "toggle" },
+        drain = { res = "health", rate = 100 },
+        on_apply = test_on_apply,
+        on_remove = test_on_remove,
+        fn = test_on_update
+    },
+    eff_test_drain_mana = {
+        name = "消耗法力测试",
+        stack = { mode = "toggle" },
+        drain = { res = "mana", rate = 100 },
+        on_apply = test_on_apply,
+        on_remove = test_on_remove,
+        fn = test_on_update
+    },
+    eff_test_drain_spark = {
+        name = "消耗电力测试",
+        stack = { mode = "toggle" },
+        drain = { res = "spark", rate = 100 },
+        on_apply = test_on_apply,
+        on_remove = test_on_remove,
+        fn = test_on_update
+    },
+
+    -- 新增：回复型 Effect 测试（不改旧的 drain 定义）
+    eff_test_regen_hunger = {
+        name = "回复饥饿测试",
+        stack = { mode = "toggle" },
+        regen = { res = "hunger", rate = 100 },
+        on_apply = test_on_apply,
+        on_remove = test_on_remove,
+        fn = test_on_update
+    },
+    eff_test_regen_sanity = {
+        name = "回复理智测试",
+        stack = { mode = "toggle" },
+        regen = { res = "sanity", rate = 100 },
+        on_apply = test_on_apply,
+        on_remove = test_on_remove,
+        fn = test_on_update
+    },
+    eff_test_regen_health = {
+        name = "回复生命测试",
+        stack = { mode = "toggle" },
+        regen = { res = "health", rate = 100 },
+        on_apply = test_on_apply,
+        on_remove = test_on_remove,
+        fn = test_on_update
+    },
+    eff_test_regen_mana = {
+        name = "回复法力测试",
+        stack = { mode = "toggle" },
+        regen = { res = "mana", rate = 100 },
+        on_apply = test_on_apply,
+        on_remove = test_on_remove,
+        fn = test_on_update
+    },
+    eff_test_regen_spark = {
+        name = "回复电力测试",
+        stack = { mode = "toggle" },
+        regen = { res = "spark", rate = 100 },
+        on_apply = test_on_apply,
+        on_remove = test_on_remove,
+        fn = test_on_update
+    },
 
     -- 默认 Effect 测试 用于测试永久状态效果
     eff_test_default = {
@@ -101,7 +184,7 @@ return {
             end
         end
     },
-    ["eff_test_custom_mod"] = {
+    eff_test_custom_mod = {
         name = "自定义Modifier测试",
         stack = { mode = "ignore" },
         mods = {

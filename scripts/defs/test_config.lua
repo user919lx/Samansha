@@ -12,11 +12,13 @@ return {
                 name = "nikki_spark",
                 get_current = "GetCurrent",
                 do_delta = "DoDelta",
-                add_regen = "SetRegenMod",
+                set_regen = "SetRegenMod",
                 remove_regen = "RemoveRegenMod"
             },
             replica = {
-                get_percent = "GetPercent", get_max = "GetMax", get_rate_scale = "GetRateScale"
+                get_percent = "GetPercent",
+                get_max = "GetMax",
+                get_rate_scale = "GetRateScale"
             },
             ui = { bank = "sparkbadge", build = "sparkbadge", anim = "anim" }
         }
