@@ -1,11 +1,5 @@
--- components/nikki_mana.lua
--- 法力值组件：管理法力的最大值、当前值、自然回复与击中回复
-
+local log = require("utils/log")
 local SourceModifierList = require("util/sourcemodifierlist")
-
--- ====================================================
--- 模块1：组件构造函数
--- ====================================================
 
 local function oncurrent(self, current)
     if self.inst.replica and self.inst.replica.nikki_mana then
@@ -24,50 +18,54 @@ local function onmax(self, max)
         self.inst.replica.nikki_mana:SetMax(max)
     end
 end
-local BASE_REGEN = 50 / TUNING.TOTAL_DAY_TIME -- 每天回复 50 点法力
+
 local NikkiMana = Class(function(self, inst)
-        self.inst = inst
-        self.max = 100
-        self.current = self.max
-        self.base_regen_rate = BASE_REGEN
-        -- 自然回复倍率修饰列表（加法叠加，初始为 1）
-        self.regen_mods = SourceModifierList(self.inst, 1, SourceModifierList.additive)
-        -- 击中回复倍率修饰列表（加法叠加，初始为 0）
-        self.hit_mods = SourceModifierList(self.inst, 0, SourceModifierList.additive)
-        -- 计算并同步回复速率缩放等级
-        self:UpdateRateScale()
-        -- 启动定时更新（每秒触发 OnUpdate）
-        self.inst:StartUpdatingComponent(self)
-        -- 监听击中事件，触发击中回复
-        self.inst:ListenForEvent("onhitother", function(owner, data)
-            self:OnHitOther(data)
-        end)
-    end,
-    nil,
-    {
-        current = oncurrent,
-        rate_scale = onrate_scale,
-        max = onmax,
-    })
+    self.inst = inst
+
+    self.max = 100
+    self.current = self.max
+
+    self.base_regen = 50/480
+    self.base_regen_mults = SourceModifierList(self.inst, 1, SourceModifierList.additive)
+    self.flat_regen_mods = SourceModifierList(self.inst, 0, SourceModifierList.additive)
+    self.hit_mods = SourceModifierList(self.inst, 0, SourceModifierList.additive)
+
+    self:UpdateRateScale()
+    self.inst:StartUpdatingComponent(self)
+
+    self.inst:ListenForEvent("onhitother", function(owner, data)
+        self:OnHitOther(data)
+    end)
+end,
+nil,
+{
+    current = oncurrent,
+    rate_scale = onrate_scale,
+    max = onmax,
+})
 
 -- ====================================================
--- 模块2：数据存取（存档与读档）
+-- 数据存取（存档与读档）
 -- ====================================================
 
 function NikkiMana:OnSave()
     return {
         current = self.current,
+        base_regen = self.base_regen,
     }
 end
 
 function NikkiMana:OnLoad(data)
     if data then
         self.current = data.current or self.max
+        if data.base_regen ~= nil then
+            self.base_regen = data.base_regen
+        end
     end
 end
 
 -- ====================================================
--- 模块3：核心数值操作
+-- 核心数值操作
 -- ====================================================
 
 --- 数值变更（带钳制）
@@ -105,32 +103,53 @@ end
 
 --- 获取当前法力百分比
 function NikkiMana:GetPercent()
-    return self.current / self.max
+    local max = self:GetMax()
+    if max <= 0 then return 0 end
+    return self.current / max
 end
 
 -- ====================================================
--- 模块4：自然回复系统（Passive Regen）
+-- 自然回复系统（Passive Regen）
 -- ====================================================
 
---- 设置自然回复倍率修饰
+function NikkiMana:SetBaseRegen(rate)
+    self.base_regen = rate
+    self:UpdateRateScale()
+end
+
+--- 设置自然回复倍率修饰 (ModifierAdapter 接入点)
+function NikkiMana:SetBaseRegenMult(source, mult, key)
+    self.base_regen_mults:SetModifier(source or self.inst, mult, key)
+    log.debug("[Component NikkiMana] SetBaseRegenMult source:%s mult:%.4f key:%s", tostring(source), mult, tostring(key))
+    self:UpdateRateScale()
+end
+
+function NikkiMana:RemoveBaseRegenMult(source, key)
+    self.base_regen_mults:RemoveModifier(source or self.inst, key)
+    log.debug("[Component NikkiMana] RemoveBaseRegenMult source:%s key:%s", tostring(source), tostring(key))
+    self:UpdateRateScale()
+end
+
+--- 设置平向回复增减/消耗 (ResourceAdapter 接入点)
 function NikkiMana:SetRegenMod(source, m, key)
-    self.regen_mods:SetModifier(source or self.inst, m, key)
+    self.flat_regen_mods:SetModifier(source or self.inst, m, key)
     self:UpdateRateScale()
 end
 
---- 移除自然回复倍率修饰
 function NikkiMana:RemoveRegenMod(source, key)
-    self.regen_mods:RemoveModifier(source or self.inst, key)
+    self.flat_regen_mods:RemoveModifier(source or self.inst, key)
     self:UpdateRateScale()
 end
 
---- 获取当前每秒自然回复量（基础回复 × 倍率）
+--- 获取当前每秒自然回复量：(基础回复 × 倍率) + 平向增减
 function NikkiMana:GetCurrentRegenRate()
-    return self.regen_mods:Get()
+    local base_rate = math.max(self.base_regen * self.base_regen_mults:Get(), 0)
+    local flat_rate = self.flat_regen_mods:Get()
+    return base_rate + flat_rate
 end
 
 -- ====================================================
--- 模块5：击中回复系统（On-Hit Regen）
+-- On-Hit 回复系统
 -- ====================================================
 
 --- 设置击中回复倍率修饰
@@ -167,24 +186,29 @@ function NikkiMana:OnHitOther(data)
 end
 
 -- ====================================================
--- 模块6：更新与同步（定时驱动）
+-- 更新与同步（定时驱动）
 -- ====================================================
 
 --- 计算并更新回复速率缩放等级（用于 UI 特效反馈）
 function NikkiMana:UpdateRateScale()
     local current_rate = self:GetCurrentRegenRate()
-    local base_rate = self.base_regen_rate
 
-    local rate_mult = (base_rate ~= 0) and (current_rate / base_rate) or 0
+    local rate_mult = 0
+    if self.base_regen > 0 then
+        rate_mult = current_rate / self.base_regen
+    end
 
     self.rate_scale =
-        (rate_mult >= 20 and RATE_SCALE.INCREASE_HIGH) or
-        (rate_mult >= 10 and RATE_SCALE.INCREASE_MED) or
+        (rate_mult >= 6 and RATE_SCALE.INCREASE_HIGH) or
+        (rate_mult >= 3 and RATE_SCALE.INCREASE_MED) or
         (rate_mult > 0 and RATE_SCALE.INCREASE_LOW) or
-        (rate_mult < -20 and RATE_SCALE.DECREASE_HIGH) or
-        (rate_mult < -10 and RATE_SCALE.DECREASE_MED) or
+        (rate_mult < -6 and RATE_SCALE.DECREASE_HIGH) or
+        (rate_mult < -3 and RATE_SCALE.DECREASE_MED) or
         (rate_mult < 0 and RATE_SCALE.DECREASE_LOW) or
         RATE_SCALE.NEUTRAL
+
+    log.debug("[Component NikkiMana] UpdateRateScale current_rate:%.4f base_regen:%.4f rate_mult:%.4f rate_scale:%s",
+        current_rate, self.base_regen, rate_mult, tostring(self.rate_scale))
 end
 
 --- 获取当前回复速率缩放等级
