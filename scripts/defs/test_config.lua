@@ -1,6 +1,33 @@
 return {
     -- ========================================================
-    -- 1. 全局扩展层 (Global Extensions)
+    -- 数据源
+    -- ========================================================
+    defs = {
+        effect = "defs/test_effect_defs",
+        skill = "defs/test_skill_defs",
+        state = {
+            file = "defs/test_state_defs",
+            basic = "basic",
+            default = "default",
+        }
+    },
+    -- ========================================================
+    -- 装配目标
+    -- ========================================================
+    apply_to = {
+        player = {
+            -- tag = "player",
+            prefabs = { "samansha", "wilson" },
+        },
+        skill = {
+            prefabs = { "deerclops" },
+        },
+        effect = {
+            tag = "_combat",
+        }
+    },
+    -- ========================================================
+    -- 自定义扩展
     -- ========================================================
     custom_resources = {
         ["mana"] = {
@@ -25,10 +52,9 @@ return {
     },
     custom_modifiers = {
         ["defense"] = {
-            apply = function(inst, val, effect_id, layers)
-                local total_absorb = val * (layers or 1)
+            apply = function(inst, val, effect_id)
                 if inst.components.health and inst.components.health.externalabsorbmodifiers then
-                    inst.components.health.externalabsorbmodifiers:SetModifier(inst, total_absorb, effect_id)
+                    inst.components.health.externalabsorbmodifiers:SetModifier(inst, val, effect_id)
                 end
             end,
             remove = function(inst, effect_id)
@@ -38,10 +64,9 @@ return {
             end
         },
         ["fire_scale"] = {
-            apply = function(inst, val, effect_id, layers)
-                local total_scale = val * (layers or 1)
+            apply = function(inst, val, effect_id)
                 if inst.components.health ~= nil then
-                    inst.components.health.fire_damage_scale = total_scale
+                    inst.components.health.fire_damage_scale = val
                 end
             end,
             remove = function(inst, effect_id)
@@ -51,33 +76,4 @@ return {
             end
         }
     },
-
-    -- ========================================================
-    -- 2. 数据源 (Defs) - 直接汇入全局池
-    -- ========================================================
-    defs = {
-        effect = "defs/test_effect_defs",
-        skill = "defs/test_skill_defs",
-        state = {
-            file = "defs/test_state_defs",
-            basic = "basic",
-            default = "default",
-        }
-    },
-
-    -- ========================================================
-    -- 3. 装配目标 (Apply To) - 告诉框架组件挂给谁
-    -- ========================================================
-    apply_to = {
-        player = {
-            tag = "player",
-            prefabs = { "samansha", "wilson" },
-        },
-        skill = {
-            prefabs = { "deerclops" },
-        },
-        effect = {
-            tag = "_combat",
-        }
-    }
 }

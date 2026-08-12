@@ -75,6 +75,7 @@ local states = {
     },
     ["state_skill"] = {
         visuals = { build = "samansha_flower" },
+        badges = {  "spark" , "mana" },
         skills = {
             "test_skill_only_client",
             "test_skill_with_client",
