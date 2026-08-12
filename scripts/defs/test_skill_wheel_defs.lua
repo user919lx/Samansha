@@ -1,7 +1,8 @@
---------------------------------------------------------------------------
---                  瞄准圈 (Reticule) 辅助计算函数
---------------------------------------------------------------------------
 local ICON_SCALE = 0.6
+
+--------------------------------------------------------------------------
+-- 瞄准圈 (Reticule) 辅助计算函数
+--------------------------------------------------------------------------
 local function ReticuleTargetAllowWaterFn()
     local player = ThePlayer
     if player == nil then
@@ -54,53 +55,57 @@ local function LineReticuleUpdatePositionFn(inst, pos, reticule, ease, smoothing
     end
     reticule.Transform:SetRotation(rotation)
 end
+
 --------------------------------------------------------------------------
---              技能定义表
--------------------------------------------------------------------------
-local skills = {
-    shadow_prison = {
-        anim_tag = "book",
-        atlas = "images/spell_icons.xml",
-        normal = "shadow_pillars.tex",
-        allow_water = true,
-        -- 瞄准圈配置
-        reticule = {
-            reticuleprefab = "reticuleaoe",
-            pingprefab = "reticuleaoeping",
-            targetfn = ReticuleTargetAllowWaterFn,
+-- 轮盘 UI 与瞄准圈映射字典
+--------------------------------------------------------------------------
+
+return {
+    ["shadow_prison"] = {
+        ui = {
+            image = {
+                atlas = "images/spell_icons.xml",
+                normal = "shadow_pillars.tex",
+            },
         },
+        aoe = {
+            allow_water = true,
+            reticule = {
+                reticuleprefab = "reticuleaoe",
+                pingprefab = "reticuleaoeping",
+                targetfn = ReticuleTargetAllowWaterFn,
+            }
+        },
+
     },
-    lunar_fire = {
-        anim_tag = "willow_ember",
-        bank = "spell_icons_willow",
-        build = "spell_icons_willow",
-        anims = {
-            idle = { anim = "lunar_fire" },
-            focus = { anim = "lunar_fire_focus", loop = true },
-            down = { anim = "lunar_fire_pressed" },
-            cooldown = { anim = "lunar_fire_cooldown" },
+    ["lunar_fire"] = {
+        -- [顶层] 动作与游戏逻辑
+        ui = {
+            widget_scale = ICON_SCALE,
+            anim = {
+                bank = "spell_icons_willow",
+                build = "spell_icons_willow",
+                anims = {
+                    idle = { anim = "lunar_fire" },
+                    focus = { anim = "lunar_fire_focus", loop = true },
+                    down = { anim = "lunar_fire_pressed" },
+                    cooldown = { anim = "lunar_fire_cooldown" },
+                },
+                cooldowncolor = { 1, 0.5, 0.5, 0.5 },
+            },
         },
-        widget_scale = ICON_SCALE,
-        deploy_radius = 0,
-        allow_water = true,
-        reticule = {
-            reticuleprefab = "reticuleline",
-            pingprefab = "reticulelineping",
-            mousetargetfn = LineReticuleMouseTargetFn,
-            targetfn = LineReticuleTargetFn,
-            updatepositionfn = LineReticuleUpdatePositionFn,
+        aoe = {
+            state = "castspellmind",
+            allow_water = true,
+            deploy_radius = 0,
+            reticule = {
+                reticuleprefab = "reticuleline",
+                pingprefab = "reticulelineping",
+                mousetargetfn = LineReticuleMouseTargetFn,
+                targetfn = LineReticuleTargetFn,
+                updatepositionfn = LineReticuleUpdatePositionFn,
+            },
         },
-    }
+
+    },
 }
-
-local i = 1
-for _, skill in pairs(skills) do
-    if skill.id then
-        skill.order = i
-        i = i + 1
-        local upper_id = string.upper(skill.id)
-        skill.label = upper_id
-    end
-end
-
-return skills
